@@ -97,22 +97,31 @@
         var promoAmount = baseAmount * factor;
         var formatted = formatPriceArs(promoAmount);
 
-        // Clone the original price span and adjust only the price-related parts
-        var clonedSpan = priceSpan.cloneNode(true);
-        clonedSpan.setAttribute("data-price-amount", String(promoAmount));
-        clonedSpan.setAttribute("data-promo-applied", "true");
+        // Clone the original price span and update only the price-related values
+        var promoSpan = priceSpan.cloneNode(true);
+        // Update price-amount (round to integer like the original example)
+        promoSpan.setAttribute("data-price-amount", String(Math.round(promoAmount)));
+        // Mark as promo-applied on the duplicated element
+        promoSpan.setAttribute("data-promo-applied", "true");
 
-        var priceInner = clonedSpan.querySelector(".price");
-        if (priceInner) {
-          priceInner.textContent = "$\u00a0" + formatted;
+        var innerPrice = promoSpan.querySelector(".price");
+        if (innerPrice) {
+          innerPrice.textContent = "$\u00a0" + formatted;
         }
 
-        // Insert the cloned span right after the original price span
+        // Build the "Llevando 2 $xxx x un." line
+        var infoLine = document.createElement("div");
+        infoLine.textContent = "Llevando 2 $" + formatted + " x un.";
+        infoLine.style.fontSize = "0.9em";
+        infoLine.style.marginTop = "4px";
+
+        // Insert the duplicated span and info line after the original span
         if (priceSpan.parentNode) {
-          priceSpan.parentNode.insertBefore(clonedSpan, priceSpan.nextSibling);
+          priceSpan.parentNode.insertBefore(promoSpan, priceSpan.nextSibling);
+          priceSpan.parentNode.insertBefore(infoLine, promoSpan.nextSibling);
         }
 
-        // Mark original span so we don't re-apply
+        // Flag original so we don't process it again
         priceSpan.setAttribute("data-promo-applied", "true");
       });
     }
