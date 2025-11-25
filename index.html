@@ -88,7 +88,7 @@
 
       priceSpans.forEach(function (priceSpan) {
         // Avoid adding the line multiple times
-        if (priceSpan.getAttribute("data-promo-applied") === "true") return;
+        if (priceSpan.getAttribute("data-promo-generated") === "true") return;
 
         var amountAttr = priceSpan.getAttribute("data-price-amount");
         var baseAmount = parseFloat(amountAttr);
@@ -97,32 +97,33 @@
         var promoAmount = baseAmount * factor;
         var formatted = formatPriceArs(promoAmount);
 
-        // Clone the original price span and update only the price-related values
-        var promoSpan = priceSpan.cloneNode(true);
-        // Update price-amount (round to integer like the original example)
-        promoSpan.setAttribute("data-price-amount", String(Math.round(promoAmount)));
-        // Mark as promo-applied on the duplicated element
-        promoSpan.setAttribute("data-promo-applied", "true");
+        // Clone the original span and update only the price and extra text
+        var clonedSpan = priceSpan.cloneNode(true);
 
-        var innerPrice = promoSpan.querySelector(".price");
-        if (innerPrice) {
-          innerPrice.textContent = "$\u00a0" + formatted;
+        // Ensure the cloned element has data-promo-applied="true"
+        clonedSpan.setAttribute("data-promo-applied", "true");
+
+        // Update the inner price text
+        var priceInner = clonedSpan.querySelector(".price") || clonedSpan;
+        // Clear existing content inside the inner price container
+        while (priceInner.firstChild) {
+          priceInner.removeChild(priceInner.firstChild);
         }
+        // Set the new price text
+        priceInner.appendChild(document.createTextNode("$\u00A0" + formatted));
 
-        // Build the "Llevando 2 $xxx x un." line
-        var infoLine = document.createElement("div");
-        infoLine.textContent = "Llevando 2 $" + formatted + " x un.";
-        infoLine.style.fontSize = "0.9em";
-        infoLine.style.marginTop = "4px";
+        // Append the "Llevando 2 $xxx x un." text after the price inside the cloned span
+        clonedSpan.appendChild(
+          document.createTextNode(" Llevando 2 $" + formatted + " x un.")
+        );
 
-        // Insert the duplicated span and info line after the original span
+        // Insert the cloned span right after the original price span
         if (priceSpan.parentNode) {
-          priceSpan.parentNode.insertBefore(promoSpan, priceSpan.nextSibling);
-          priceSpan.parentNode.insertBefore(infoLine, promoSpan.nextSibling);
+          priceSpan.parentNode.insertBefore(clonedSpan, priceSpan.nextSibling);
         }
 
-        // Flag original so we don't process it again
-        priceSpan.setAttribute("data-promo-applied", "true");
+        // Mark the original span so we don't duplicate again
+        priceSpan.setAttribute("data-promo-generated", "true");
       });
     }
 
