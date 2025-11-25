@@ -97,16 +97,22 @@
         var promoAmount = baseAmount * factor;
         var formatted = formatPriceArs(promoAmount);
 
-        var infoLine = document.createElement("div");
-        infoLine.textContent = "Llevando 2 $" + formatted + " x un.";
-        infoLine.style.fontSize = "0.9em";
-        infoLine.style.marginTop = "4px";
+        // Clone the original price span and adjust only the price-related parts
+        var clonedSpan = priceSpan.cloneNode(true);
+        clonedSpan.setAttribute("data-price-amount", String(promoAmount));
+        clonedSpan.setAttribute("data-promo-applied", "true");
 
-        // Insert right after the price span
-        if (priceSpan.parentNode) {
-          priceSpan.parentNode.insertBefore(infoLine, priceSpan.nextSibling);
+        var priceInner = clonedSpan.querySelector(".price");
+        if (priceInner) {
+          priceInner.textContent = "$\u00a0" + formatted;
         }
 
+        // Insert the cloned span right after the original price span
+        if (priceSpan.parentNode) {
+          priceSpan.parentNode.insertBefore(clonedSpan, priceSpan.nextSibling);
+        }
+
+        // Mark original span so we don't re-apply
         priceSpan.setAttribute("data-promo-applied", "true");
       });
     }
