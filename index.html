@@ -35,13 +35,16 @@
 <script>
   (function () {
     function getPromoFactor(labelText) {
-      var text = (labelText || "").trim().toLowerCase();
+      var text = (labelText || "").toLowerCase();
+      // Normalize spaces
+      text = text.replace(/\s+/g, " ").trim();
 
-      if (text === "2x1") return 0.5;
-      if (text === "-50% 2da unidad") return 0.75;
-      if (text === "-60% 2da unidad") return 0.7;
-      if (text === "-70% 2da unidad") return 0.65;
-      if (text === "-80% 2da unidad") return 0.6;
+      // Very loose matching so it works with different texts and spacing
+      if (text.indexOf("2x1") !== -1) return 0.5;
+      if (text.indexOf("-50") !== -1 && text.indexOf("2da") !== -1) return 0.75;
+      if (text.indexOf("-60") !== -1 && text.indexOf("2da") !== -1) return 0.7;
+      if (text.indexOf("-70") !== -1 && text.indexOf("2da") !== -1) return 0.65;
+      if (text.indexOf("-80") !== -1 && text.indexOf("2da") !== -1) return 0.6;
 
       return null;
     }
@@ -71,14 +74,14 @@
     }
 
     function applyPromo() {
-      var label = document.querySelector(
-        ".prlabel-container.view .label-wrapper.dom.position-bottom-left .label-text"
-      );
-      if (!label) return;
+      // Looser targeting: any label-text inside any prlabel-container
+      var labelEl = document.querySelector(".prlabel-container .label-text");
+      if (!labelEl) return;
 
-      var factor = getPromoFactor(label.textContent);
+      var factor = getPromoFactor(labelEl.textContent || labelEl.innerText);
       if (!factor) return;
 
+      // Looser targeting for prices: any span with id pattern and data-price-amount
       var priceSpans = document.querySelectorAll(
         'span[id^="price-including-tax-product-price-"][data-price-amount]'
       );
