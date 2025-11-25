@@ -97,39 +97,20 @@
         var promoAmount = baseAmount * factor;
         var formatted = formatPriceArs(promoAmount);
 
-        // Clone the original span and update only the price and extra text
-        var clonedSpan = priceSpan.cloneNode(true);
+        // Create a new <p> element for the promo price
+        var promoP = document.createElement("p");
+        promoP.setAttribute("data-label", "Incl. impuestos");
+        promoP.setAttribute("data-price-amount", promoAmount.toString());
+        promoP.setAttribute("data-price-type", "finalPrice");
+        promoP.setAttribute("class", "price-wrapper price-including-tax");
+        promoP.setAttribute("data-promo-applied", "true");
 
-        // Ensure the cloned element has data-promo-applied="true"
-        clonedSpan.setAttribute("data-promo-applied", "true");
+        // Set the new price text and the "Llevando 2 $xxx x un." text
+        promoP.textContent = "$\u00A0" + formatted + " Llevando 2 $" + formatted + " x un.";
 
-        // CHANGE: adjust class names on the cloned (duplicated) span only
-        if (clonedSpan.classList) {
-          clonedSpan.classList.remove("price-wrapper", "price-including-tax");
-          clonedSpan.classList.add("promo-price-wrapper", "promo-price-including-tax");
-        } else {
-          clonedSpan.className = (clonedSpan.className || "")
-            .replace(/\bprice-wrapper\b/g, "promo-price-wrapper")
-            .replace(/\bprice-including-tax\b/g, "promo-price-including-tax");
-        }
-
-        // Update the inner price text
-        var priceInner = clonedSpan.querySelector(".price") || clonedSpan;
-        // Clear existing content inside the inner price container
-        while (priceInner.firstChild) {
-          priceInner.removeChild(priceInner.firstChild);
-        }
-        // Set the new price text
-        priceInner.appendChild(document.createTextNode("$\u00A0" + formatted));
-
-        // Append the "Llevando 2 $xxx x un." text after the price inside the cloned span
-        clonedSpan.appendChild(
-          document.createTextNode(" Llevando 2 $" + formatted + " x un.")
-        );
-
-        // Insert the cloned span right after the original price span
+        // Insert the new <p> right after the original price span
         if (priceSpan.parentNode) {
-          priceSpan.parentNode.insertBefore(clonedSpan, priceSpan.nextSibling);
+          priceSpan.parentNode.insertBefore(promoP, priceSpan.nextSibling);
         }
 
         // Mark the original span so we don't duplicate again
